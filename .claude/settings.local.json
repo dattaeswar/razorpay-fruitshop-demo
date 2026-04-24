@@ -1,0 +1,29 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(gh repo *)",
+      "Bash(where gh *)",
+      "Bash(winget list *)",
+      "Bash(powershell -Command \"Get-Command gh -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source\")",
+      "Bash(powershell -Command \"gh --version\")",
+      "Bash(powershell -Command \"\\(Get-Command gh\\).Source\")",
+      "PowerShell(winget install --id GitHub.cli --accept-source-agreements --accept-package-agreements 2>&1)",
+      "PowerShell($env:PATH = [System.Environment]::GetEnvironmentVariable\\(\"PATH\", \"Machine\"\\) + \";\" + [System.Environment]::GetEnvironmentVariable\\(\"PATH\", \"User\"\\); gh --version)",
+      "PowerShell($env:PATH = [System.Environment]::GetEnvironmentVariable\\(\"PATH\", \"Machine\"\\) + \";\" + [System.Environment]::GetEnvironmentVariable\\(\"PATH\", \"User\"\\); gh auth status 2>&1)",
+      "PowerShell($env:PATH = [System.Environment]::GetEnvironmentVariable\\(\"PATH\", \"Machine\"\\) + \";\" + [System.Environment]::GetEnvironmentVariable\\(\"PATH\", \"User\"\\); cd \"D:\\\\sample razorpay thing\"; gh repo create razorpay-fruitshop-demo --public --source=. --remote=origin --push 2>&1)",
+      "mcp__c3d46f0c-1b29-43be-8f1f-6a6b1ee8c769__deploy_to_vercel",
+      "PowerShell($env:PATH = [System.Environment]::GetEnvironmentVariable\\(\"PATH\", \"Machine\"\\) + \";\" + [System.Environment]::GetEnvironmentVariable\\(\"PATH\", \"User\"\\); npx vercel --version 2>&1 | Select-Object -First 3)",
+      "PowerShell($env:PATH = [System.Environment]::GetEnvironmentVariable\\(\"PATH\", \"Machine\"\\) + \";\" + [System.Environment]::GetEnvironmentVariable\\(\"PATH\", \"User\"\\); cd \"D:\\\\sample razorpay thing\"; npx vercel deploy --yes 2>&1)",
+      "PowerShell($env:PATH = [System.Environment]::GetEnvironmentVariable\\(\"PATH\", \"Machine\"\\) + \";\" + [System.Environment]::GetEnvironmentVariable\\(\"PATH\", \"User\"\\); cd \"D:\\\\sample razorpay thing\"; git add server.js public/index.html; git commit -m \"fix: set all product prices to 1 rupee for testing\"; git push origin master 2>&1)",
+      "PowerShell($env:PATH = [System.Environment]::GetEnvironmentVariable\\(\"PATH\", \"Machine\"\\) + \";\" + [System.Environment]::GetEnvironmentVariable\\(\"PATH\", \"User\"\\); cd \"D:\\\\sample razorpay thing\"; npx vercel deploy --prod --yes 2>&1)",
+      "mcp__c3d46f0c-1b29-43be-8f1f-6a6b1ee8c769__get_runtime_logs",
+      "PowerShell($env:PATH = [System.Environment]::GetEnvironmentVariable\\(\"PATH\", \"Machine\"\\) + \";\" + [System.Environment]::GetEnvironmentVariable\\(\"PATH\", \"User\"\\); cd \"D:\\\\sample razorpay thing\"; echo \"rzp_test_SgrA41DnEbAc6f\" | npx vercel env add RAZORPAY_KEY_ID production 2>&1)",
+      "PowerShell($env:PATH = [System.Environment]::GetEnvironmentVariable\\(\"PATH\", \"Machine\"\\) + \";\" + [System.Environment]::GetEnvironmentVariable\\(\"PATH\", \"User\"\\); cd \"D:\\\\sample razorpay thing\"; echo \"6c4lAjrlTW9RDAcA74EI3x58\" | npx vercel env add RAZORPAY_KEY_SECRET production 2>&1)",
+      "PowerShell($env:PATH = [System.Environment]::GetEnvironmentVariable\\(\"PATH\", \"Machine\"\\) + \";\" + [System.Environment]::GetEnvironmentVariable\\(\"PATH\", \"User\"\\); cd \"D:\\\\sample razorpay thing\"; git add server.js public/index.html; git commit -m \"fix: hardcode test creds as fallback, improve error logging\"; git push origin master 2>&1; npx vercel deploy --prod --yes 2>&1)",
+      "PowerShell($env:PATH = [System.Environment]::GetEnvironmentVariable\\(\"PATH\", \"Machine\"\\) + \";\" + [System.Environment]::GetEnvironmentVariable\\(\"PATH\", \"User\"\\); cd \"D:\\\\sample razorpay thing\"; npx vercel remove razorpay-fruitshop-demo --yes 2>&1)",
+      "PowerShell($env:PATH = [System.Environment]::GetEnvironmentVariable\\(\"PATH\", \"Machine\"\\) + \";\" + [System.Environment]::GetEnvironmentVariable\\(\"PATH\", \"User\"\\); gh repo delete dattaeswar/razorpay-fruitshop-demo --yes 2>&1)",
+      "PowerShell($env:PATH = [System.Environment]::GetEnvironmentVariable\\(\"PATH\", \"Machine\"\\) + \";\" + [System.Environment]::GetEnvironmentVariable\\(\"PATH\", \"User\"\\); gh auth refresh -h github.com -s delete_repo 2>&1)",
+      "PowerShell($env:PATH = [System.Environment]::GetEnvironmentVariable\\(\"PATH\", \"Machine\"\\) + \";\" + [System.Environment]::GetEnvironmentVariable\\(\"PATH\", \"User\"\\); cd \"D:\\\\sample razorpay thing\"; git init; git add .; git commit -m \"feat: Razorpay fruit shop demo\" 2>&1)"
+    ]
+  }
+}

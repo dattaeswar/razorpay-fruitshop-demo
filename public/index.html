@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FruitShop — Razorpay Demo</title>
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f5f5f5;
+      color: #1a1a1a;
+      min-height: 100vh;
+    }
+
+    header {
+      background: #1a73e8;
+      color: white;
+      padding: 1rem 2rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 1.4rem;
+      font-weight: 700;
+      box-shadow: 0 2px 8px rgba(0,0,0,.2);
+    }
+
+    main {
+      max-width: 1100px;
+      margin: 2rem auto;
+      padding: 0 1.5rem;
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      gap: 2rem;
+      align-items: start;
+    }
+
+    /* ── Product Grid ── */
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .card {
+      background: white;
+      border-radius: 12px;
+      padding: 1.5rem 1rem;
+      text-align: center;
+      box-shadow: 0 1px 6px rgba(0,0,0,.08);
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      transition: box-shadow .2s;
+    }
+    .card:hover { box-shadow: 0 4px 16px rgba(0,0,0,.14); }
+
+    .card .emoji { font-size: 3.5rem; line-height: 1; }
+    .card h2 { font-size: 1.1rem; font-weight: 600; }
+    .card .price { font-size: 1rem; color: #1a73e8; font-weight: 700; }
+
+    .qty-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+    .qty-btn {
+      width: 28px; height: 28px;
+      border: 2px solid #1a73e8;
+      background: white;
+      color: #1a73e8;
+      border-radius: 50%;
+      font-size: 1.1rem;
+      cursor: pointer;
+      line-height: 1;
+      font-weight: 700;
+      transition: background .15s, color .15s;
+    }
+    .qty-btn:hover { background: #1a73e8; color: white; }
+    .qty-display { min-width: 24px; font-weight: 600; font-size: 1rem; }
+
+    .add-btn {
+      background: #1a73e8;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 0.55rem 1rem;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: background .15s;
+    }
+    .add-btn:hover { background: #1558b0; }
+    .add-btn.added { background: #34a853; }
+
+    /* ── Cart / Summary ── */
+    .summary {
+      background: white;
+      border-radius: 12px;
+      padding: 1.5rem;
+      box-shadow: 0 1px 6px rgba(0,0,0,.08);
+      position: sticky;
+      top: 1.5rem;
+    }
+    .summary h3 { font-size: 1.1rem; margin-bottom: 1rem; border-bottom: 1px solid #eee; padding-bottom: 0.75rem; }
+
+    #cart-items { list-style: none; display: flex; flex-direction: column; gap: 0.5rem; min-height: 60px; }
+    #cart-items li {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      padding: 0.3rem 0;
+      border-bottom: 1px dashed #f0f0f0;
+    }
+    #cart-items .empty { color: #999; font-style: italic; font-size: 0.85rem; text-align: center; padding: 1rem 0; }
+
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 1rem;
+      margin-top: 1rem;
+      padding-top: 0.75rem;
+      border-top: 2px solid #1a73e8;
+    }
+
+    #checkout-btn {
+      width: 100%;
+      margin-top: 1.25rem;
+      padding: 0.85rem;
+      background: #1a73e8;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background .15s;
+    }
+    #checkout-btn:hover:not(:disabled) { background: #1558b0; }
+    #checkout-btn:disabled { background: #aaa; cursor: not-allowed; }
+
+    /* ── Success Banner ── */
+    #success-banner {
+      display: none;
+      background: #e6f4ea;
+      border: 1px solid #34a853;
+      border-radius: 10px;
+      padding: 1rem;
+      margin-top: 1rem;
+      font-size: 0.9rem;
+      color: #1e7e34;
+    }
+    #success-banner strong { display: block; font-size: 1rem; margin-bottom: 0.25rem; }
+
+    @media (max-width: 680px) {
+      main { grid-template-columns: 1fr; }
+      .summary { position: static; }
+    }
+  </style>
+</head>
+<body>
+
+<header>🛒 FruitShop — Razorpay Demo</header>
+
+<main>
+  <!-- Products -->
+  <section class="product-grid" id="products"></section>
+
+  <!-- Cart Summary -->
+  <aside class="summary">
+    <h3>Order Summary</h3>
+    <ul id="cart-items"><li class="empty">Cart is empty</li></ul>
+    <div class="total-row">
+      <span>Total</span>
+      <span id="total-display">₹0</span>
+    </div>
+    <button id="checkout-btn" disabled>Checkout</button>
+    <div id="success-banner">
+      <strong>Payment Successful!</strong>
+      Payment ID: <span id="payment-id-display"></span>
+    </div>
+  </aside>
+</main>
+
+<script>
+  const PRODUCTS = [
+    { id: "apple",  name: "Apple",  emoji: "🍎", price: 1 },
+    { id: "orange", name: "Orange", emoji: "🍊", price: 1 },
+    { id: "banana", name: "Banana", emoji: "🍌", price: 1 },
+    { id: "kiwi",   name: "Kiwi",   emoji: "🥝", price: 1 },
+  ];
+
+  const cart = {}; // { productId: qty }
+
+  // ── Render Products ──
+  const grid = document.getElementById("products");
+  PRODUCTS.forEach(p => {
+    const card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML = `
+      <div class="emoji">${p.emoji}</div>
+      <h2>${p.name}</h2>
+      <div class="price">₹${p.price} / unit</div>
+      <div class="qty-row">
+        <button class="qty-btn" data-id="${p.id}" data-action="dec">−</button>
+        <span class="qty-display" id="qty-${p.id}">0</span>
+        <button class="qty-btn" data-id="${p.id}" data-action="inc">+</button>
+      </div>
+      <button class="add-btn" id="btn-${p.id}" data-id="${p.id}">Add to Cart</button>
+    `;
+    grid.appendChild(card);
+  });
+
+  // ── Quantity Controls ──
+  document.querySelectorAll(".qty-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const id = btn.dataset.id;
+      const cur = cart[id] || 0;
+      if (btn.dataset.action === "inc") {
+        cart[id] = cur + 1;
+      } else {
+        cart[id] = Math.max(0, cur - 1);
+      }
+      document.getElementById(`qty-${id}`).textContent = cart[id];
+    });
+  });
+
+  // ── Add to Cart ──
+  document.querySelectorAll(".add-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const id = btn.dataset.id;
+      const qty = cart[id] || 0;
+      if (qty === 0) {
+        // default add 1 if qty not set
+        cart[id] = (cart[id] || 0) + 1;
+        document.getElementById(`qty-${id}`).textContent = cart[id];
+      }
+      btn.textContent = "Added ✓";
+      btn.classList.add("added");
+      setTimeout(() => { btn.textContent = "Add to Cart"; btn.classList.remove("added"); }, 1200);
+      renderCart();
+    });
+  });
+
+  // ── Render Cart Summary ──
+  function renderCart() {
+    const list = document.getElementById("cart-items");
+    const items = PRODUCTS.filter(p => cart[p.id] > 0);
+    const checkoutBtn = document.getElementById("checkout-btn");
+
+    if (items.length === 0) {
+      list.innerHTML = '<li class="empty">Cart is empty</li>';
+      document.getElementById("total-display").textContent = "₹0";
+      checkoutBtn.disabled = true;
+      return;
+    }
+
+    let total = 0;
+    list.innerHTML = items.map(p => {
+      const lineTotal = p.price * cart[p.id];
+      total += lineTotal;
+      return `<li><span>${p.emoji} ${p.name} × ${cart[p.id]}</span><span>₹${lineTotal}</span></li>`;
+    }).join("");
+
+    document.getElementById("total-display").textContent = `₹${total}`;
+    checkoutBtn.disabled = false;
+  }
+
+  // Also re-render when qty buttons change
+  document.querySelectorAll(".qty-btn").forEach(btn => {
+    btn.addEventListener("click", renderCart);
+  });
+
+  // ── Checkout ──
+  document.getElementById("checkout-btn").addEventListener("click", async () => {
+    const cartPayload = Object.entries(cart)
+      .filter(([, qty]) => qty > 0)
+      .map(([id, qty]) => ({ id, qty }));
+
+    if (cartPayload.length === 0) return;
+
+    try {
+      document.getElementById("checkout-btn").disabled = true;
+      document.getElementById("checkout-btn").textContent = "Creating order…";
+
+      const res = await fetch("/create-order", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ cart: cartPayload }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) throw new Error((data.error || "Order creation failed") + (data.description ? ": " + data.description : data.details ? ": " + data.details : ""));
+
+      openRazorpay(data);
+    } catch (err) {
+      alert("Error: " + err.message);
+      document.getElementById("checkout-btn").disabled = false;
+      document.getElementById("checkout-btn").textContent = "Checkout";
+    }
+  });
+
+  function openRazorpay({ order_id, amount, currency, key_id }) {
+    const options = {
+      key: key_id,
+      amount,
+      currency,
+      name: "FruitShop",
+      description: "Fresh fruit order",
+      order_id,
+      handler: function (response) {
+        // Payment successful callback
+        onPaymentSuccess(response);
+      },
+      prefill: {
+        name: "Test User",
+        email: "test@example.com",
+        contact: "9999999999",
+      },
+      theme: { color: "#1a73e8" },
+      modal: {
+        ondismiss: function () {
+          document.getElementById("checkout-btn").disabled = false;
+          document.getElementById("checkout-btn").textContent = "Checkout";
+        },
+      },
+    };
+
+    const rzp = new Razorpay(options);
+    rzp.on("payment.failed", function (resp) {
+      alert(`Payment failed: ${resp.error.description}`);
+      document.getElementById("checkout-btn").disabled = false;
+      document.getElementById("checkout-btn").textContent = "Checkout";
+    });
+
+    rzp.open();
+  }
+
+  async function onPaymentSuccess({ razorpay_payment_id, razorpay_order_id, razorpay_signature }) {
+    // Optional: verify signature server-side
+    try {
+      const res = await fetch("/verify-payment", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ razorpay_order_id, razorpay_payment_id, razorpay_signature }),
+      });
+      const data = await res.json();
+      if (!data.success) throw new Error("Signature verification failed");
+    } catch (e) {
+      console.warn("Verification step:", e.message);
+    }
+
+    // Show success UI
+    document.getElementById("payment-id-display").textContent = razorpay_payment_id;
+    document.getElementById("success-banner").style.display = "block";
+    document.getElementById("checkout-btn").textContent = "Checkout";
+    document.getElementById("checkout-btn").disabled = true;
+  }
+</script>
+</body>
+</html>
