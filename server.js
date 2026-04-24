@@ -7,8 +7,8 @@ const app = express();
 app.use(express.json());
 app.use(express.static(path.join(__dirname, "public")));
 
-const KEY_ID = process.env.RAZORPAY_KEY_ID || "rzp_test_SgrA41DnEbAc6f";
-const KEY_SECRET = process.env.RAZORPAY_KEY_SECRET || "6c4lAjrlTW9RDAcA74EI3x58";
+const KEY_ID = process.env.RAZORPAY_KEY_ID || "rzp_test_ShReictGH7Zex4";
+const KEY_SECRET = process.env.RAZORPAY_KEY_SECRET || "S2xBXZtWexf9rbT7G992ZQ6q";
 
 console.log("KEY_ID loaded:", KEY_ID ? KEY_ID.slice(0, 12) + "..." : "MISSING");
 
